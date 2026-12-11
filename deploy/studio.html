@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:,"><title>曲目接入台 · CoScroll</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f5;
+      --ink: #252b25;
+      --line: #cfcec3;
+      --green: #284c3c;
+      --muted: #646b60;
+      font:
+        15px/1.55 system-ui,
+        sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+    }
+    main {
+      max-width: 1190px;
+      margin: auto;
+      padding: 0 clamp(16px, 4vw, 56px) 40px;
+    }
+    header,
+    .tools,
+    .actions,
+    .section-title,
+    .uploads {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header {
+      min-height: 68px;
+      border-bottom: 1px solid var(--ink);
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding: 12px 0;
+    }
+    .brand,
+    h1,
+    h2,
+    .verse {
+      font-family: Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+    }
+    .brand {
+      font-size: 20px;
+    }
+    .brand b {
+      font-weight: 600;
+    }
+    .brand i {
+      font-style: normal;
+      color: #aaa89b;
+      margin: 0 10px;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    select,
+    .upload {
+      cursor: pointer;
+    }
+    button,
+    select,
+    .upload {
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 6px 11px;
+    }
+    button:hover,
+    .upload:hover {
+      background: #eeeee5;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    .upload:focus-within {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+    #tracks {
+      max-width: 190px;
+    }
+    .page-title {
+      padding: 24px 0 20px;
+      border-bottom: 1px solid var(--ink);
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(36px, 5vw, 58px);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: 0.03em;
+    }
+    .byline {
+      color: var(--muted);
+      margin-top: 5px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(265px, 1fr);
+      gap: 30px;
+      padding-top: 22px;
+    }
+    aside {
+      border-left: 1px solid var(--line);
+      padding-left: 28px;
+    }
+    audio {
+      width: 100%;
+      height: 42px;
+      margin: 0 0 12px;
+    }
+    .uploads {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .upload {
+      position: relative;
+      font-size: 13px;
+    }
+    .upload input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .files {
+      padding-bottom: 17px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drag {
+      outline: 2px dashed var(--green);
+      outline-offset: 4px;
+    }
+    h2 {
+      font-size: 22px;
+      font-weight: 550;
+    }
+    .section-title {
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+    .text-btn {
+      border: 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .list {
+      max-height: 49vh;
+      min-height: 140px;
+      overflow: auto;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 85px 1fr 64px;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 8px;
+      border-bottom: 1px solid #deded5;
+    }
+    .row.head {
+      font-size: 12px;
+      color: var(--muted);
+      border-color: #aaa;
+    }
+    .row.active {
+      background: #e5eadf;
+      box-shadow: inset 2px 0 var(--green);
+    }
+    .row button {
+      border: 0;
+      text-align: left;
+      padding: 2px 0;
+    }
+    .time {
+      font:
+        13px ui-monospace,
+        monospace;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    .verse {
+      font-size: 17px;
+    }
+    .row select {
+      padding: 2px;
+      width: 100%;
+      font-size: 14px;
+    }
+    .empty {
+      padding: 18px 4px;
+      color: var(--muted);
+    }
+    .fields {
+      margin: 10px 0 22px;
+      display: grid;
+      gap: 8px;
+    }
+    .fields label {
+      display: grid;
+      grid-template-columns: 66px 1fr;
+      align-items: baseline;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    input:not([type='file']) {
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      width: 100%;
+      padding: 5px 3px;
+      color: var(--ink);
+    }
+    input:read-only {
+      color: var(--muted);
+    }
+    textarea {
+      width: 100%;
+      min-height: 230px;
+      padding: 10px;
+      background: #fffefa;
+      border: 1px solid var(--line);
+    }
+    .opening {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2.4;
+      object-fit: cover;
+      object-position: top;
+      background: #243e33;
+    }
+    .actions {
+      border-top: 1px solid var(--line);
+      margin-top: 20px;
+      padding-top: 14px;
+      flex-wrap: wrap;
+    }
+    .primary {
+      color: white;
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .primary:hover {
+      background: #1c392b;
+    }
+    output {
+      display: block;
+      min-height: 24px;
+      color: var(--green);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    output.error {
+      color: #952d23;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 720px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+      aside {
+        border: 0;
+        border-top: 1px solid var(--line);
+        padding: 18px 0 0;
+      }
+      .list {
+        max-height: 36vh;
+      }
+      .brand {
+        font-size: 17px;
+      }
+      .tools {
+        gap: 6px;
+      }
+      .tools select {
+        max-width: 120px;
+      }
+      .page-title {
+        padding: 18px 0;
+      }
+      .row {
+        grid-template-columns: 78px 1fr 60px;
+      }
+      .actions {
+        position: static;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div class="brand"><b>CoScroll</b><i>/</i>曲目接入台</div>
+      <div class="tools">
+        <select id="tracks" aria-label="选择曲目"></select
+        ><button id="add">＋ 新曲目</button><form id="logout" hidden action="./logout" method="post"><button class="text-btn">退出</button></form>
+      </div>
+    </header>
+    <div class="page-title">
+      <h1 id="heading">曲目接入台</h1>
+      <p class="byline" id="byline"></p>
+    </div>
+    <div class="grid">
+      <section>
+        <div class="files" id="drop">
+          <audio id="audio" controls preload="metadata" aria-label="录音试听"></audio>
+          <div class="uploads">
+            <label class="upload"
+              ><span id="audioLabel">选择 MP3</span
+              ><input id="mp3" type="file" accept=".mp3,audio/mpeg" /></label
+            ><label class="upload">导入 LRC<input id="lrc" type="file" accept=".lrc,text/plain" /></label>
+          </div>
+        </div>
+        <div class="section-title">
+          <h2>歌词校对</h2>
+          <button class="text-btn" id="edit">编辑 LRC</button>
+        </div>
+        <textarea hidden id="source" aria-label="LRC 时间轴"></textarea>
+        <div id="table">
+          <div class="row head"><span>时间</span><span>唱词</span><span>锚字</span></div>
+          <div class="list" id="rows"></div>
+        </div>
+      </section>
+      <aside>
+        <h2>录音资料</h2>
+        <div class="fields">
+          <label>曲名<input id="title" /></label><label>演唱者<input id="artist" /></label
+          ><label>版本<input id="recording" /></label><label>录音说明<input id="description" /></label
+          ><label>曲目标识<input id="id" placeholder="如 lotus-sutra" autocomplete="off" /></label>
+        </div>
+        <div class="section-title">
+          <h2>开场手迹</h2>
+          <button id="prepare" class="text-btn">制作手迹</button>
+        </div>
+        <img id="opening" class="opening" alt="本曲 Inko 手写开场" hidden />
+        <p id="openingStatus" class="empty"></p>
+        <div class="actions">
+          <button id="save">保存草稿</button><button id="preview" class="primary">预览播放器 ↗</button
+          ><button id="accept" hidden>验收并入库</button>
+        </div>
+        <output id="status" aria-live="polite"></output>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="./studio.js"></script>
+</html>

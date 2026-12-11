@@ -19,13 +19,19 @@
     "release:plan": "node deploy/stage-origin.mjs",
     "test:deployment": "node --test test/deploy/*.test.mjs",
     "test:runtime": "node --test test/runtime/*.test.mjs",
-    "test:visual": "node test/runtime/ego-transmission-regression.mjs"
+    "test:visual": "node test/runtime/ego-transmission-regression.mjs",
+    "studio": "node deploy/studio.mjs",
+    "studio:web": "node deploy/studio.mjs --web",
+    "studio:cos-check": "node deploy/studio-cos-check.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.100.0",
     "@react-three/fiber": "^8.16.0",
     "@react-three/postprocessing": "^2.19.1",
     "@tanstack/react-query": "^5.15.0",
+    "bcryptjs": "^3.0.3",
+    "cos-nodejs-sdk-v5": "^3.0.0",
+    "esbuild": "^0.28.2",
     "framer-motion": "^10.18.0",
     "next": "^14.0.4",
     "ogl": "1.0.11",

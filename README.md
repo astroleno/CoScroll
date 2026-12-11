@@ -33,9 +33,11 @@
 
 ## 新曲目制作流程
 
-新增曲目、接入 MP3/LRC 或替换录音时，连续完成以下流程。由当前负责制曲的模型根据实际歌词自动创作专属序言，再交给 Inko 制作手写开场，用户无需另写文案或逐首提醒。当前按仓库文件接入；只有 MP3 时，先准备并校准 LRC，尚未接入自动 Whisper 转写。
+[网页版接入台上线方案](docs/TRACK_PRODUCTION.md#网页版上线方案)包含网页登录、SQLite、私有 COS 直传、手机草稿预览和腾讯源站部署步骤。网页版运行 `npm run studio:web`。
 
-1. **准备素材与完整配置**：按[经典接入规范](docs/CLASSICS_INTEGRATION_SPEC.md)放入真实 MP3 和匹配的 UTF-8 LRC，创建完整的 `public/projects/<id>.json`，并在 [src/config/catalog.ts](src/config/catalog.ts) 登记稳定 ID、曲名、演唱者、录音版本和实际时长。LRC 每行一个 `[mm:ss.xx]` 或 `[mm:ss.xxx]` 时间戳；离线核实这份录音的时长、歌词和锚字时间，不能沿用其他版本的数据。仅放入文件不会自动出现在选曲目录。以下命令中的 `<id>` 均替换为实际曲目 ID。
+新增曲目、接入 MP3/LRC 或替换录音时，连续完成以下流程。由当前负责制曲的模型根据实际歌词自动创作专属序言，再交给 Inko 制作手写开场，用户无需另写文案或逐首提醒。运行 `npm run studio` 可在[本机接入台](http://127.0.0.1:4317)导入、校对和预览草稿。只有 MP3 时，先准备并校准 LRC，尚未接入自动 Whisper 转写。
+
+1. **准备素材与完整配置**：按[经典接入规范](docs/CLASSICS_INTEGRATION_SPEC.md)放入真实 MP3 和匹配的 UTF-8 LRC，创建完整的 `public/projects/<id>.json`，并在 [src/config/catalog.json](src/config/catalog.json) 登记稳定 ID、曲名、演唱者、录音版本和实际时长。LRC 每行一个 `[mm:ss.xx]` 或 `[mm:ss.xxx]` 时间戳；离线核实这份录音的时长、歌词和锚字时间，不能沿用其他版本的数据。仅放入文件不会自动出现在选曲目录。以下命令中的 `<id>` 均替换为实际曲目 ID。
 
 2. **同步字体与锚字模型**：为新增歌词、曲名等用字重新生成首屏字体包，并将字体与 `src/config/entry-font.json` 一起交付：
 
