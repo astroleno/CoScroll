@@ -134,8 +134,9 @@ test('a retry command is consumed once across a recording switch and playback in
   f.render({isReady: true, isPlaying: true});
   const before = f.counts();
   f.render({sessionRevision: 1, audioSrc: '/next.mp3', retrySignal: 1});
-  // Only the existing source-effect cleanup calls load(); no retry for the new recording.
-  assert.equal(f.counts().loads, before.loads + 1);
+  // The DOM commit has already started loading /next.mp3. Do not cancel it.
+  assert.equal(f.counts().loads, before.loads);
+  assert.equal(f.audio.src, '/next.mp3');
   f.ready(); assert.ok(f.counts().plays > before.plays);
 });
 
@@ -175,4 +176,24 @@ test('buffering keeps pause and seek enabled; errors expose an actionable retry'
   assert.ok(find(failed, n => n.props?.role === 'alert'));
   const retry = find(failed, n => n.type === 'button' && n.props.children.includes('重试'));
   assert.ok(retry); retry.props.onClick(); assert.equal(retried, true);
+});
+
+test('a native pause while play is pending must survive canplay and a late play result', async () => {
+  const f = fixture(); f.ready();
+  let finish;
+  f.audio.play = () => {
+    f.audio.paused = false;
+    return new Promise(resolve => {finish = resolve;});
+  };
+  f.render({isReady: true, isPlaying: true});
+  f.audio.readyState = 2;
+  f.event('onWaiting');
+  f.audio.pause(); f.event('onPause');
+  assert.equal(f.playing.at(-1), false);
+  // A buffered canplay can arrive before React commits the pause.
+  f.audio.readyState = 4;
+  f.event('onCanPlay');
+  assert.equal(f.audio.paused, true);
+  finish(); await Promise.resolve();
+  assert.equal(f.playing.includes(true), false);
 });

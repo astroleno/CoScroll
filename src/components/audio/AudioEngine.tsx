@@ -113,7 +113,11 @@ export const AudioEngine: React.FC<AudioEngineProps> = ({
     if (audio) { (window as any).__audioElement = audio; }
     return () => {
       playGenerationRef.current++;
-      if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
+      // React commits the next src before cleaning up the previous effect.
+      // Only unload our own recording (unmount or a same-source restart).
+      if (audio && audio.getAttribute('src') === audioSrc) {
+        audio.pause(); audio.removeAttribute('src'); audio.load();
+      }
       if ((window as any).__audioElement === audio) delete (window as any).__audioElement;
     };
   }, [audioSrc, sessionRevision]);
@@ -594,8 +598,11 @@ export const AudioEngine: React.FC<AudioEngineProps> = ({
       }}
       onPause={(event) => {
         if (!isCurrentMedia(event.currentTarget)) return;
-        if (!event.currentTarget.paused || (playingIntentRef.current &&
-          (transitioningRef.current || !stateRef.current.isPlaying))) return;
+        if (!event.currentTarget.paused || (playingIntentRef.current && transitioningRef.current)) return;
+        // A system interruption can pause playback while play() is unresolved.
+        // Cancel its intent before another native canplay races the React update.
+        playingIntentRef.current = false;
+        playGenerationRef.current++;
         stateRef.current.isPlaying = false;
         onPlayStateChange(false);
         cancelAnimationLoop();
