@@ -1,12 +1,22 @@
 # CoScroll：双入口与 COS/CDN 发布
 
+## 现行入口与发布检查（2026-12-14）
+
+正式入口为 [主站](https://aitoshuu.art/CoScroll/)。旧域首页、无斜杠入口以及根路径的小写别名跳转到主站，保留参数。旧域版本标记、深层路径仍留在原域。主站使用正式大小写。以下历史规则与此处有冲突时，以本节为准。
+
+依赖锁文件变更后先执行 `npm run models:prepare` 和 `npm run models:check`。检查几何摘要，连同注册表、交付文件和测量报告提交。打包仍会拒绝过期或不完整的文件。正式包只部署听众端，studio 独立运维。
+
+切换前用 `node deploy/verify-release.mjs <包目录> --cdn-only` 逐文件核对 CDN。切换后用 `node deploy/verify-release.mjs <包目录> --origin-only --origin https://aitoshuu.art` 核对主站页面和源站文件，再分别将 origin 换为两个旧域检查入口、版本标记和子路径。不带模式参数时同时检查两类文件。不要在 CDN 检查完成前切换。
+
+## 历史迁移与入口
+
 2026-10-26 起，阿里云 Nginx 仅提供两个主域名的 HTTPS 入口与路径转发；
 腾讯上海服务器提供 HTML、Next 静态路由载荷和版本标记，私有 COS 桶 `tongye-1327162705` 存放不可变对象。
 JS、CSS、字体、OBJ/GLB、HDR、图片、歌词和项目 JSON 使用 `assets.aitoshuu.me`；音频使用 `media.aitoshuu.me`。
 对象全部位于 `releases/aitoshuu-me/coscroll-<source-digest>/`，不覆盖已有对象。
 发布脚本启用静态导出；普通 `npm run build` / `npm run start` 保留 Next 的本地生产预览方式。
 
-当前线上版本为 `coscroll-2a582f7e773a84d4`，两个正式入口为 `aitoshuu.me/CoScroll/` 和
+2026-10-28 的线上版本为 `coscroll-2a582f7e773a84d4`，两个正式入口为 `aitoshuu.me/CoScroll/` 和
 `tongye.me/CoScroll/`，两站的小写 `/coscroll/` 均兼容跳转。最新复测、发布身份与回滚记录见
 [前端沉浸体验迭代腾讯公网发布](FRONTEND_IMMERSION_RELEASE_20261028.md)。
 [此前圆字映射与开场精简腾讯公网发布](ROUND_MODEL_OPENING_RELEASE_20261027.md)、
@@ -24,7 +34,7 @@ JS、CSS、字体、OBJ/GLB、HDR、图片、歌词和项目 JSON 使用 `assets
 [此前手机渲染优化](MOBILE_RENDER_RELEASE_20261021.md)、
 [此前公网复测](PUBLIC_RELEASE_20261021.md)及更早发布记录保留如下。
 
-## 入口大小写（2026-10-26，已上线）
+## 历史入口大小写（2026-10-26）
 
 现行发布统一使用 `/CoScroll/`，对应两个站点的 `aitoshuu.me/CoScroll/` 与
 `tongye.me/CoScroll/`。`/CoScroll` 补齐末尾斜杠；旧 `/coscroll`、`/coscroll/`
