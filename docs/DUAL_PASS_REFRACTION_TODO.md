@@ -1,3 +1,5 @@
+> 历史方案，保留当时的任务状态。当前交付范围与验收结果见[项目记录](COSCROLL_RELEASE.md)。
+
 # Screen-Space Dual-Pass Refraction TODO（方案2 实施文档）
 
 目标：

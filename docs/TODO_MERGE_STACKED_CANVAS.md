@@ -1,3 +1,5 @@
+> 历史方案，保留当时的任务状态。当前交付范围与验收结果见[项目记录](COSCROLL_RELEASE.md)。
+
 ## 三层 Canvas 合并 TODO（主站接入）
 
 基于 `src/app/layer-test/MERGE_PLAN.md` 的实施任务清单。目标：不改歌词业务逻辑，仅替换承载与布局，在首页提供开关灰度上线。
